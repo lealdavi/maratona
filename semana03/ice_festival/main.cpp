@@ -1,25 +1,20 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-long cut(long target, vector<long> sizes, vector<long> &minimuns)
+vector<long> dp(1000001, LONG_MAX / 2);
+
+void cut(long target, vector<long> &sizes)
 {
-    long min = 1000010, candidate = 0;
-    if (minimuns[target] != -1)
-        return minimuns[target];
-    else if (target < 0)
-        return LONG_MAX / 2;
-    else
+    fill(dp.begin(), dp.begin() + target + 1, LONG_MAX / 2);
+    dp[0] = 0;
+
+    for (long x = 1; x <= target; x++)
     {
-        for (auto x : sizes)
+        for (auto s : sizes)
         {
-            if (target - x >= 0)
-            {
-                candidate = cut(target - x, sizes, minimuns);
-                if (candidate < min)
-                    min = candidate;
-            }
+            if (s <= x && dp[x - s] != LONG_MAX / 2)
+                dp[x] = min(dp[x], dp[x - s] + 1);
         }
-        return minimuns[target] = 1 + min;
     }
 }
 
@@ -27,31 +22,25 @@ int main()
 {
     int n, t;
     long m, data;
-    vector<long> v, minimuns;
-
-    minimuns.resize(1000001, -1);
+    vector<long> sizes;
 
     cin >> t;
 
     while (t--)
     {
         cin >> n >> m;
-        minimuns[0] = 0;
         while (n--)
         {
             cin >> data;
-            v.push_back(data);
+            sizes.push_back(data);
         }
+        cut(m, sizes);
 
-        for (auto x : v)
-        {
-            minimuns[x] = 1;
-        }
-        cout << cut(m, v, minimuns) << endl;
+        while (!sizes.empty())
+            sizes.pop_back();
 
-        while (!v.empty())
-            v.pop_back();
-        for (long i = 0; i < minimuns.size(); i++)
-            minimuns[i] = -1;
+        cout << dp[m] << endl;
     }
+
+    return 0;
 }
